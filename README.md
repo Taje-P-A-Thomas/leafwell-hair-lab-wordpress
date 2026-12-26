@@ -1,5 +1,7 @@
 # Leafwell Hair Lab
 
+![CI](https://github.com/Taje-P-A-Thomas/leafwell-hair-lab-wordpress/actions/workflows/ci.yml/badge.svg)
+
 WordPress plugin code for the Leafwell Hair Lab site.
 
 ## Contents
