@@ -4,6 +4,8 @@
  * Description: A search description and a concept-site label. Leafwell product names and links in place of the old brand, product descriptions, a tidy header and no dead social links. Built by Taje Thomas.
  * Version: 2.0.0
  * Author: Taje Thomas
+ * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  */
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
