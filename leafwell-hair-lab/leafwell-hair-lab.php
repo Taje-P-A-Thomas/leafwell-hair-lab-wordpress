@@ -7,165 +7,297 @@
  * Requires Plugins: woocommerce
  */
 
-if (!defined('ABSPATH')) { exit; }
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 final class Leafwell_Hair_Lab {
 
-  // Product lines: tagline, who it is for, key ingredients, accent colour.
-  const LINES = [
-    'soothe'     => ['Soothe', 'Calms itchy, tight or sensitive scalps.', 'Sensitive or flaky scalp', 'Aloe, chamomile, oat extract', '#8C7AB8'],
-    'balance'    => ['Balance', 'Rebalances scalps that swing oily or dry.', 'Oily roots with dry ends', 'Tea tree, rosemary, jojoba', '#5B84A3'],
-    'detox'      => ['Detox', 'Lifts product build-up and pollution residue.', 'Build-up and dull hair', 'Charcoal, apple cider vinegar, mint', '#3E5A57'],
-    'invigorate' => ['Invigorate', 'Wakes up the scalp for fuller-looking growth.', 'Thinning or slow growth', 'Peppermint, caffeine, biotin', '#C9842F'],
-    'complete'   => ['Complete', 'An everyday all-rounder for strong, shiny hair.', 'Healthy hair, daily care', 'Argan, castor, vitamin E', '#187F3F'],
-  ];
-  const SIZES = ['1oz' => 'Trial · 1 oz', '4oz' => 'Monthly · 4 oz', '8oz' => 'Best value · 8 oz'];
+	// Product lines: tagline, who it is for, key ingredients, accent colour.
+	const LINES = array(
+		'soothe'     => array( 'Soothe', 'Calms itchy, tight or sensitive scalps.', 'Sensitive or flaky scalp', 'Aloe, chamomile, oat extract', '#8C7AB8' ),
+		'balance'    => array( 'Balance', 'Rebalances scalps that swing oily or dry.', 'Oily roots with dry ends', 'Tea tree, rosemary, jojoba', '#5B84A3' ),
+		'detox'      => array( 'Detox', 'Lifts product build-up and pollution residue.', 'Build-up and dull hair', 'Charcoal, apple cider vinegar, mint', '#3E5A57' ),
+		'invigorate' => array( 'Invigorate', 'Wakes up the scalp for fuller-looking growth.', 'Thinning or slow growth', 'Peppermint, caffeine, biotin', '#C9842F' ),
+		'complete'   => array( 'Complete', 'An everyday all-rounder for strong, shiny hair.', 'Healthy hair, daily care', 'Argan, castor, vitamin E', '#187F3F' ),
+	);
+	const SIZES = array(
+		'1oz' => 'Trial · 1 oz',
+		'4oz' => 'Monthly · 4 oz',
+		'8oz' => 'Best value · 8 oz',
+	);
 
-  public static function init() {
-    add_shortcode('lw_hair_quiz', [__CLASS__, 'quiz']);
-    add_shortcode('lw_lines', [__CLASS__, 'lines']);
-    add_shortcode('lw_feedback', [__CLASS__, 'feedback_form']);
-    add_action('init', function () {
-      register_post_type('lw_feedback', ['labels' => ['name' => 'Customer feedback', 'singular_name' => 'Feedback', 'edit_item' => 'Feedback', 'not_found' => 'No feedback yet'], 'public' => false, 'show_ui' => true, 'supports' => ['title', 'editor'], 'menu_icon' => 'dashicons-format-chat', 'map_meta_cap' => true, 'capabilities' => ['create_posts' => 'do_not_allow']]);
-    });
-    add_action('admin_post_nopriv_lw_feedback', [__CLASS__, 'handle_feedback']);
-    add_action('admin_post_lw_feedback', [__CLASS__, 'handle_feedback']);
-    add_filter('manage_lw_feedback_posts_columns', function ($c) { return ['cb' => $c['cb'], 'title' => 'From', 'lw_product' => 'Product', 'lw_rating' => 'Rating', 'date' => 'Received']; });
-    add_action('manage_lw_feedback_posts_custom_column', function ($col, $id) {
-      if ($col === 'lw_product') { echo esc_html(get_post_meta($id, 'product', true)); }
-      if ($col === 'lw_rating') { echo esc_html(str_repeat('★', (int) get_post_meta($id, 'rating', true))); }
-    }, 10, 2);
-    add_action('wp_enqueue_scripts', function () {
-      wp_register_style('lw-lab', false, [], '1.0');
-      wp_register_script('lw-lab', false, [], '1.0', true);
-    });
-  }
+	public static function init() {
+		add_shortcode( 'lw_hair_quiz', array( __CLASS__, 'quiz' ) );
+		add_shortcode( 'lw_lines', array( __CLASS__, 'lines' ) );
+		add_shortcode( 'lw_feedback', array( __CLASS__, 'feedback_form' ) );
+		add_action(
+			'init',
+			function () {
+				register_post_type(
+					'lw_feedback',
+					array(
+						'labels'       => array(
+							'name'          => 'Customer feedback',
+							'singular_name' => 'Feedback',
+							'edit_item'     => 'Feedback',
+							'not_found'     => 'No feedback yet',
+						),
+						'public'       => false,
+						'show_ui'      => true,
+						'supports'     => array( 'title', 'editor' ),
+						'menu_icon'    => 'dashicons-format-chat',
+						'map_meta_cap' => true,
+						'capabilities' => array( 'create_posts' => 'do_not_allow' ),
+					)
+				);
+			}
+		);
+		add_action( 'admin_post_nopriv_lw_feedback', array( __CLASS__, 'handle_feedback' ) );
+		add_action( 'admin_post_lw_feedback', array( __CLASS__, 'handle_feedback' ) );
+		add_filter(
+			'manage_lw_feedback_posts_columns',
+			function ( $c ) {
+				return array(
+					'cb'         => $c['cb'],
+					'title'      => 'From',
+					'lw_product' => 'Product',
+					'lw_rating'  => 'Rating',
+					'date'       => 'Received',
+				);
+			}
+		);
+		add_action(
+			'manage_lw_feedback_posts_custom_column',
+			function ( $col, $id ) {
+				// Feedback holds customers' details: show it only to people who may edit it.
+				if ( ! current_user_can( 'edit_post', $id ) ) {
+					return;
+				}
+				if ( $col === 'lw_product' ) {
+					echo esc_html( get_post_meta( $id, 'product', true ) );
+				}
+				if ( $col === 'lw_rating' ) {
+					echo esc_html( str_repeat( '★', (int) get_post_meta( $id, 'rating', true ) ) );
+				}
+			},
+			10,
+			2
+		);
+		add_action(
+			'wp_enqueue_scripts',
+			function () {
+				wp_register_style( 'lw-lab', false, array(), '1.0' );
+				wp_register_script( 'lw-lab', false, array(), '1.0', true );
+			}
+		);
+	}
 
-  /** Map line => size => [id, price, url, image] from the WooCommerce catalogue (matched by product name). */
-  private static function catalogue() {
-    if (!function_exists('wc_get_products')) { return []; }
-    $map = [];
-    foreach (wc_get_products(['limit' => 100, 'status' => 'publish']) as $p) {
-      $name = strtolower($p->get_name());
-      foreach (self::LINES as $k => $l) {
-        if (strpos($name, strtolower($l[0])) === false) { continue; }
-        foreach (array_keys(self::SIZES) as $sz) {
-          if (strpos(str_replace(' ', '', $name), $sz) !== false) {
-            $img = wp_get_attachment_image_url($p->get_image_id(), 'woocommerce_thumbnail');
-            $map[$k][$sz] = ['id' => $p->get_id(), 'price' => html_entity_decode(wp_strip_all_tags(wc_price($p->get_price()))), 'url' => get_permalink($p->get_id()), 'img' => $img ?: '', 'cart' => esc_url_raw(add_query_arg('add-to-cart', $p->get_id(), wc_get_cart_url()))];
-          }
-        }
-      }
-    }
-    return $map;
-  }
+	/** Map line => size => [id, price, url, image] from the WooCommerce catalogue (matched by product name). */
+	private static function catalogue() {
+		if ( ! function_exists( 'wc_get_products' ) ) {
+			return array();
+		}
+		$map = array();
+		foreach ( wc_get_products(
+			array(
+				'limit'  => 100,
+				'status' => 'publish',
+			)
+		) as $p ) {
+			$name = strtolower( $p->get_name() );
+			foreach ( self::LINES as $k => $l ) {
+				if ( strpos( $name, strtolower( $l[0] ) ) === false ) {
+					continue;
+				}
+				foreach ( array_keys( self::SIZES ) as $sz ) {
+					if ( strpos( str_replace( ' ', '', $name ), $sz ) !== false ) {
+						$img              = wp_get_attachment_image_url( $p->get_image_id(), 'woocommerce_thumbnail' );
+						$map[ $k ][ $sz ] = array(
+							'id'    => $p->get_id(),
+							'price' => html_entity_decode( wp_strip_all_tags( wc_price( $p->get_price() ) ) ),
+							'url'   => get_permalink( $p->get_id() ),
+							'img'   => $img ? $img : '',
+							'cart'  => esc_url_raw( add_query_arg( 'add-to-cart', $p->get_id(), wc_get_cart_url() ) ),
+						);
+					}
+				}
+			}
+		}
+		return $map;
+	}
 
-  private static function assets($js = '') {
-    wp_enqueue_style('lw-lab');
-    wp_add_inline_style('lw-lab', self::css());
-    if ($js) { wp_enqueue_script('lw-lab'); wp_add_inline_script('lw-lab', $js); }
-  }
+	private static function assets( $js = '' ) {
+		wp_enqueue_style( 'lw-lab' );
+		wp_add_inline_style( 'lw-lab', self::css() );
+		if ( $js ) {
+			wp_enqueue_script( 'lw-lab' );
+			wp_add_inline_script( 'lw-lab', $js );
+		}
+	}
 
-  public static function lines() {
-    $cat = self::catalogue();
-    self::assets();
-    $out = '<div class="lw-lines">';
-    foreach (self::LINES as $k => $l) {
-      $sizes = $cat[$k] ?? [];
-      $first = $sizes['1oz'] ?? reset($sizes);
-      $img = $sizes['8oz']['img'] ?? ($first['img'] ?? '');
-      $out .= '<article class="lw-line" style="--lc:' . esc_attr($l[4]) . '">'
-        . ($img ? '<img src="' . esc_url($img) . '" alt="' . esc_attr('Leafwell ' . $l[0]) . '" loading="lazy">' : '')
-        . '<span class="lw-tag">' . esc_html($l[2]) . '</span><h3>' . esc_html($l[0]) . '</h3><p>' . esc_html($l[1]) . '</p>'
-        . '<p class="lw-ing"><strong>Key ingredients:</strong> ' . esc_html($l[3]) . '</p>'
-        . '<div class="lw-sizes">';
-      foreach (self::SIZES as $sz => $label) {
-        if (!empty($sizes[$sz])) { $out .= '<a href="' . esc_url($sizes[$sz]['url']) . '"><b>' . esc_html(strtoupper($sz)) . '</b><span>' . esc_html($sizes[$sz]['price']) . '</span></a>'; }
-      }
-      $out .= '</div></article>';
-    }
-    return $out . '</div>';
-  }
+	public static function lines() {
+		$cat = self::catalogue();
+		self::assets();
+		$out = '<div class="lw-lines">';
+		foreach ( self::LINES as $k => $l ) {
+			$sizes = $cat[ $k ] ?? array();
+			$first = $sizes['1oz'] ?? reset( $sizes );
+			$img   = $sizes['8oz']['img'] ?? ( $first['img'] ?? '' );
+			$out  .= '<article class="lw-line" style="--lc:' . esc_attr( $l[4] ) . '">'
+			. ( $img ? '<img src="' . esc_url( $img ) . '" alt="' . esc_attr( 'Leafwell ' . $l[0] ) . '" loading="lazy">' : '' )
+			. '<span class="lw-tag">' . esc_html( $l[2] ) . '</span><h3>' . esc_html( $l[0] ) . '</h3><p>' . esc_html( $l[1] ) . '</p>'
+			. '<p class="lw-ing"><strong>Key ingredients:</strong> ' . esc_html( $l[3] ) . '</p>'
+			. '<div class="lw-sizes">';
+			foreach ( self::SIZES as $sz => $label ) {
+				if ( ! empty( $sizes[ $sz ] ) ) {
+					$out .= '<a href="' . esc_url( $sizes[ $sz ]['url'] ) . '"><b>' . esc_html( strtoupper( $sz ) ) . '</b><span>' . esc_html( $sizes[ $sz ]['price'] ) . '</span></a>';
+				}
+			}
+			$out .= '</div></article>';
+		}
+		return $out . '</div>';
+	}
 
-  public static function quiz() {
-    $data = ['lines' => self::LINES, 'sizes' => self::SIZES, 'cat' => self::catalogue()];
-    self::assets('window.LW_LAB=' . wp_json_encode($data) . ';' . self::quiz_js());
-    $q = [
-      ['concern', 'What bothers you most about your hair or scalp?', [
-        ['soothe', 'Itchy, tight or flaky scalp'], ['balance', 'Oily roots, dry ends'], ['detox', 'Build-up, dull or heavy hair'],
-        ['invigorate', 'Thinning or slow growth'], ['complete', 'Nothing major, I want healthy hair'],
-      ]],
-      ['scalp', 'How does your scalp feel by day two after washing?', [
-        ['balance', 'Greasy already'], ['soothe', 'Tight, dry or itchy'], ['complete', 'Comfortable'], ['detox', 'Coated, especially after styling products'],
-      ]],
-      ['style', 'Which best describes your routine?', [
-        ['detox', 'Lots of gels, edge control or protective styles'], ['invigorate', 'Braids or tight styles that pull on edges'],
-        ['soothe', 'Frequent colour, relaxers or heat'], ['complete', 'Low-maintenance, mostly natural'],
-      ]],
-      ['size', 'How would you like to start?', [
-        ['1oz', 'Try it first (1 oz)'], ['4oz', 'A month’s supply (4 oz)'], ['8oz', 'Best value (8 oz)'],
-      ]],
-    ];
-    ob_start(); ?>
-    <div class="lw-quiz" id="hair-quiz">
-      <div class="lw-progress" aria-hidden="true"><i></i></div>
-      <p class="lw-step-count">Question <span>1</span> of <?php echo count($q); ?></p>
-      <?php foreach ($q as $i => $qq) : ?>
-        <fieldset class="lw-q<?php echo $i ? '' : ' is-on'; ?>" data-key="<?php echo esc_attr($qq[0]); ?>">
-          <legend><?php echo esc_html($qq[1]); ?></legend>
-          <div class="lw-opts">
-            <?php foreach ($qq[2] as $o) : ?>
-              <button type="button" class="lw-opt" data-v="<?php echo esc_attr($o[0]); ?>"><?php echo esc_html($o[1]); ?></button>
-            <?php endforeach; ?>
-          </div>
-          <?php if ($i) : ?><button type="button" class="lw-back">&larr; Back</button><?php endif; ?>
-        </fieldset>
-      <?php endforeach; ?>
-      <div class="lw-result" aria-live="polite" hidden></div>
-    </div>
-    <?php return ob_get_clean();
-  }
+	public static function quiz() {
+		$data = array(
+			'lines' => self::LINES,
+			'sizes' => self::SIZES,
+			'cat'   => self::catalogue(),
+		);
+		self::assets( 'window.LW_LAB=' . wp_json_encode( $data ) . ';' . self::quiz_js() );
+		$q = array(
+			array(
+				'concern',
+				'What bothers you most about your hair or scalp?',
+				array(
+					array( 'soothe', 'Itchy, tight or flaky scalp' ),
+					array( 'balance', 'Oily roots, dry ends' ),
+					array( 'detox', 'Build-up, dull or heavy hair' ),
+					array( 'invigorate', 'Thinning or slow growth' ),
+					array( 'complete', 'Nothing major, I want healthy hair' ),
+				),
+			),
+			array(
+				'scalp',
+				'How does your scalp feel by day two after washing?',
+				array(
+					array( 'balance', 'Greasy already' ),
+					array( 'soothe', 'Tight, dry or itchy' ),
+					array( 'complete', 'Comfortable' ),
+					array( 'detox', 'Coated, especially after styling products' ),
+				),
+			),
+			array(
+				'style',
+				'Which best describes your routine?',
+				array(
+					array( 'detox', 'Lots of gels, edge control or protective styles' ),
+					array( 'invigorate', 'Braids or tight styles that pull on edges' ),
+					array( 'soothe', 'Frequent colour, relaxers or heat' ),
+					array( 'complete', 'Low-maintenance, mostly natural' ),
+				),
+			),
+			array(
+				'size',
+				'How would you like to start?',
+				array(
+					array( '1oz', 'Try it first (1 oz)' ),
+					array( '4oz', 'A month’s supply (4 oz)' ),
+					array( '8oz', 'Best value (8 oz)' ),
+				),
+			),
+		);
+		ob_start(); ?>
+	<div class="lw-quiz" id="hair-quiz">
+		<div class="lw-progress" aria-hidden="true"><i></i></div>
+		<p class="lw-step-count">Question <span>1</span> of <?php echo count( $q ); ?></p>
+		<?php foreach ( $q as $i => $qq ) : ?>
+		<fieldset class="lw-q<?php echo $i ? '' : ' is-on'; ?>" data-key="<?php echo esc_attr( $qq[0] ); ?>">
+			<legend><?php echo esc_html( $qq[1] ); ?></legend>
+			<div class="lw-opts">
+			<?php foreach ( $qq[2] as $o ) : ?>
+				<button type="button" class="lw-opt" data-v="<?php echo esc_attr( $o[0] ); ?>"><?php echo esc_html( $o[1] ); ?></button>
+			<?php endforeach; ?>
+			</div>
+			<?php
+			if ( $i ) :
+				?>
+				<button type="button" class="lw-back">&larr; Back</button>
+				<?php
+			endif;
+			?>
+		</fieldset>
+		<?php endforeach; ?>
+		<div class="lw-result" aria-live="polite" hidden></div>
+	</div>
+		<?php
+		return ob_get_clean();
+	}
 
-  public static function feedback_form() {
-    self::assets(<<<'JS'
+	public static function feedback_form() {
+		self::assets(
+			<<<'JS'
 (function(){var f=document.querySelector('.lw-fb');if(!f)return;var stars=f.querySelectorAll('.lw-stars input');f.addEventListener('submit',function(e){var ok=true;[].forEach.call(f.querySelectorAll('[required]'),function(el){var bad=el.type==='radio'?!f.querySelector('[name='+el.name+']:checked'):(!el.value.trim()||!el.checkValidity());(el.type==='radio'?el.closest('.lw-stars'):el).classList.toggle('lw-bad',bad);if(bad)ok=false});if(!ok)e.preventDefault()})})();
 JS
-    );
-    if (isset($_GET['lw_thanks'])) { return '<div class="lw-quiz lw-thanks"><h3>Thank you!</h3><p>Your feedback has been sent to the Leafwell team. We read every message.</p></div>'; }
-    $err = isset($_GET['lw_err']) ? '<p class="lw-err">Please add your name, a valid email, a rating and a message.</p>' : '';
-    $opts = '<option>Not sure / general</option>';
-    foreach (self::LINES as $l) { $opts .= '<option>' . esc_html($l[0]) . '</option>'; }
-    $stars = '';
-    for ($i = 5; $i >= 1; $i--) { $stars .= '<input type="radio" id="lw-r' . $i . '" name="rating" value="' . $i . '" required><label for="lw-r' . $i . '" title="' . $i . ' stars">★</label>'; }
-    return '<form class="lw-quiz lw-fb" method="post" action="' . esc_url(admin_url('admin-post.php')) . '" novalidate>' . $err
-      . '<input type="hidden" name="action" value="lw_feedback">' . wp_nonce_field('lw_feedback', 'lw_nonce', true, false)
-      . '<p style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" name="lw_web" tabindex="-1" autocomplete="off"></p>'
-      . '<div class="lw-grid"><label>Your name<input type="text" name="name" required autocomplete="name"></label><label>Email<input type="email" name="email" required autocomplete="email"></label></div>'
-      . '<label>Which product did you use?<select name="product">' . $opts . '</select></label>'
-      . '<fieldset class="lw-rate"><legend>Your rating</legend><div class="lw-stars">' . $stars . '</div></fieldset>'
-      . '<label>Tell us more<textarea name="message" rows="5" required></textarea></label>'
-      . '<button type="submit" class="lw-btn" style="border:0">Send feedback</button></form>';
-  }
+		);
+		if ( isset( $_GET['lw_thanks'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query value used for display; nothing is saved.
+			return '<div class="lw-quiz lw-thanks"><h3>Thank you!</h3><p>Your feedback has been sent to the Leafwell team. We read every message.</p></div>';
+		}
+		$err  = isset( $_GET['lw_err'] ) ? '<p class="lw-err">Please add your name, a valid email, a rating and a message.</p>' : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only query value used for display; nothing is saved.
+		$opts = '<option>Not sure / general</option>';
+		foreach ( self::LINES as $l ) {
+			$opts .= '<option>' . esc_html( $l[0] ) . '</option>';
+		}
+		$stars = '';
+		for ( $i = 5; $i >= 1; $i-- ) {
+			$stars .= '<input type="radio" id="lw-r' . $i . '" name="rating" value="' . $i . '" required><label for="lw-r' . $i . '" title="' . $i . ' stars">★</label>';
+		}
+		return '<form class="lw-quiz lw-fb" method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" novalidate>' . $err
+		. '<input type="hidden" name="action" value="lw_feedback">' . wp_nonce_field( 'lw_feedback', 'lw_nonce', true, false )
+		. '<p style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" name="lw_web" tabindex="-1" autocomplete="off"></p>'
+		. '<div class="lw-grid"><label>Your name<input type="text" name="name" required autocomplete="name"></label><label>Email<input type="email" name="email" required autocomplete="email"></label></div>'
+		. '<label>Which product did you use?<select name="product">' . $opts . '</select></label>'
+		. '<fieldset class="lw-rate"><legend>Your rating</legend><div class="lw-stars">' . $stars . '</div></fieldset>'
+		. '<label>Tell us more<textarea name="message" rows="5" required></textarea></label>'
+		. '<button type="submit" class="lw-btn" style="border:0">Send feedback</button></form>';
+	}
 
-  public static function handle_feedback() {
-    $back = remove_query_arg(['lw_err', 'lw_thanks'], wp_get_referer() ?: home_url('/'));
-    if (!isset($_POST['lw_nonce']) || !wp_verify_nonce(sanitize_text_field(wp_unslash($_POST['lw_nonce'])), 'lw_feedback') || !empty($_POST['lw_web'])) { wp_safe_redirect($back); exit; }
-    $name = sanitize_text_field(wp_unslash($_POST['name'] ?? ''));
-    $email = sanitize_email(wp_unslash($_POST['email'] ?? ''));
-    $rating = max(0, min(5, (int) ($_POST['rating'] ?? 0)));
-    $product = sanitize_text_field(wp_unslash($_POST['product'] ?? ''));
-    $msg = sanitize_textarea_field(wp_unslash($_POST['message'] ?? ''));
-    if (!$name || !is_email($email) || !$rating || !$msg) { wp_safe_redirect(add_query_arg('lw_err', 1, $back) . '#content'); exit; }
-    $id = wp_insert_post(['post_type' => 'lw_feedback', 'post_status' => 'publish', 'post_title' => $name . ' (' . $email . ')', 'post_content' => $msg]);
-    if ($id && !is_wp_error($id)) {
-      update_post_meta($id, 'product', $product); update_post_meta($id, 'rating', $rating); update_post_meta($id, 'email', $email);
-      wp_mail(get_option('admin_email'), 'New Leafwell feedback (' . $rating . '★)', "From: $name <$email>\nProduct: $product\nRating: $rating/5\n\n$msg", ['Reply-To: ' . $email]);
-    }
-    wp_safe_redirect(add_query_arg('lw_thanks', 1, $back) . '#content'); exit;
-  }
+	public static function handle_feedback() {
+		$back = remove_query_arg( array( 'lw_err', 'lw_thanks' ), ( wp_get_referer() ? wp_get_referer() : home_url( '/' ) ) );
+		if ( ! isset( $_POST['lw_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['lw_nonce'] ) ), 'lw_feedback' ) || ! empty( $_POST['lw_web'] ) ) {
+			wp_safe_redirect( $back );
+			exit;
+		}
+		$name    = sanitize_text_field( wp_unslash( $_POST['name'] ?? '' ) );
+		$email   = sanitize_email( wp_unslash( $_POST['email'] ?? '' ) );
+		$rating  = max( 0, min( 5, (int) ( $_POST['rating'] ?? 0 ) ) );
+		$product = sanitize_text_field( wp_unslash( $_POST['product'] ?? '' ) );
+		$msg     = sanitize_textarea_field( wp_unslash( $_POST['message'] ?? '' ) );
+		if ( ! $name || ! is_email( $email ) || ! $rating || ! $msg ) {
+			wp_safe_redirect( add_query_arg( 'lw_err', 1, $back ) . '#content' );
+			exit;
+		}
+		$id = wp_insert_post(
+			array(
+				'post_type'    => 'lw_feedback',
+				'post_status'  => 'publish',
+				'post_title'   => $name . ' (' . $email . ')',
+				'post_content' => $msg,
+			)
+		);
+		if ( $id && ! is_wp_error( $id ) ) {
+			update_post_meta( $id, 'product', $product );
+			update_post_meta( $id, 'rating', $rating );
+			update_post_meta( $id, 'email', $email );
+			wp_mail( get_option( 'admin_email' ), 'New Leafwell feedback (' . $rating . '★)', "From: $name <$email>\nProduct: $product\nRating: $rating/5\n\n$msg", array( 'Reply-To: ' . $email ) );
+		}
+		wp_safe_redirect( add_query_arg( 'lw_thanks', 1, $back ) . '#content' );
+		exit;
+	}
 
-  private static function quiz_js() {
-    return <<<'JS'
+	private static function quiz_js() {
+		return <<<'JS'
 (function(){var q=document.getElementById('hair-quiz');if(!q)return;var D=window.LW_LAB,steps=q.querySelectorAll('.lw-q'),res=q.querySelector('.lw-result'),bar=q.querySelector('.lw-progress i'),cnt=q.querySelector('.lw-step-count span'),ans={},at=0;
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function go(i){at=i;[].forEach.call(steps,function(s,k){s.classList.toggle('is-on',k===i)});bar.style.width=(i/steps.length*100)+'%';cnt.textContent=Math.min(i+1,steps.length);q.querySelector('.lw-step-count').hidden=i>=steps.length}
@@ -177,10 +309,10 @@ h+='<button type="button" class="lw-restart">Retake the quiz</button>';res.inner
 q.addEventListener('click',function(e){var o=e.target.closest('.lw-opt');if(o){var s=o.closest('.lw-q');ans[s.getAttribute('data-key')]=o.getAttribute('data-v');[].forEach.call(s.querySelectorAll('.lw-opt'),function(b){b.classList.toggle('is-picked',b===o)});setTimeout(function(){at+1<steps.length?go(at+1):result()},220);return}
 if(e.target.closest('.lw-back')){go(Math.max(0,at-1));return}if(e.target.closest('.lw-restart')){ans={};res.hidden=true;[].forEach.call(q.querySelectorAll('.is-picked'),function(b){b.classList.remove('is-picked')});go(0)}});go(0)})();
 JS;
-  }
+	}
 
-  private static function css() {
-    return <<<'CSS'
+	private static function css() {
+		return <<<'CSS'
 .lw-lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
 .lw-line{background:#fff;border-radius:22px;padding:18px;border:1px solid rgba(18,53,36,.07);box-shadow:0 12px 30px rgba(18,53,36,.08);border-top:5px solid var(--lc);display:flex;flex-direction:column;transition:transform .2s}
 .lw-line:hover{transform:translateY(-4px)}
@@ -215,6 +347,6 @@ JS;
 .lw-bad{border-color:#D93025!important;box-shadow:0 0 0 3px rgba(217,48,37,.15)!important;border-radius:8px}.lw-err{background:#FDECEA;color:#B3261E;border-radius:12px;padding:12px 16px}.lw-thanks{text-align:center}
 @media(max-width:700px){.lw-grid{grid-template-columns:1fr}.lw-opts{grid-template-columns:1fr}.lw-res-card{grid-template-columns:1fr;border-left:0;padding-left:0;border-top:5px solid var(--lc);padding-top:14px}.lw-res-card img{max-width:220px}}
 CSS;
-  }
+	}
 }
 Leafwell_Hair_Lab::init();
