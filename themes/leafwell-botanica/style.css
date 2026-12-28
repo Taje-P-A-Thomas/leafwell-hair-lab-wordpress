@@ -257,11 +257,6 @@ img {
 	white-space: nowrap;
 	transition: background 0.15s;
 }
-.lw-demo-btn::before {
-	content: "\25B6";
-	font-size: 0.6em;
-	opacity: 0.8;
-}
 .lw-demo-btn:hover {
 	background: #dcefe3;
 	text-decoration: none;

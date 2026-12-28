@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Leafwell Hair Lab enhancements
  * Description: A search description and a concept-site label. Leafwell product names and links in place of the old brand, product descriptions, a tidy header and no dead social links. Built by Taje Thomas.
- * Version: 2.0.0
+ * Version: 2.1.0
  * Author: Taje Thomas
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -52,7 +52,7 @@ if ( ! function_exists( 'taje_polish_meta' ) ) {
 			return;
 		}
 		echo '<div class="taje-concept-note" role="note"><span>Concept site</span> designed and built by Taje Thomas as a portfolio piece. Names, prices and orders are samples; nothing here is a real business or takes real payments.</div>';
-		echo '<style>.taje-concept-note{background:#14141a;color:#ececf1;font:500 13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:12px 16px;margin:0}.taje-concept-note span{display:inline-block;background:#ececf1;color:#14141a;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:11px;padding:2px 8px;border-radius:999px;margin-right:6px}</style>';
+		echo '<style>.taje-concept-note{background:#14141a;color:#ececf1;font:500 13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:12px 16px;margin:0}.taje-concept-note span{display:inline-block;background:#ececf1;color:#14141a;font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:11px;padding:2px 8px;border-radius:999px;margin-right:6px}.lw-demo-btn::before{content:none!important;display:none!important}</style>';
 	// Dropdown parents that link to "#": point them at their first sub-page so tapping them goes somewhere.
 		echo '<script>document.querySelectorAll(\'li.menu-item-has-children > a[href="#"]\').forEach(function(a){var s=a.parentNode.querySelector(".sub-menu a[href]:not([href=\\"#\\"])");if(s){a.setAttribute("href",s.getAttribute("href"));}});</script>';
 	}
