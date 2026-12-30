@@ -17,6 +17,7 @@ Built by Taje Thomas.
 - Products renamed to the Leafwell brand with clean links and full descriptions
 - Search description, social preview tags and a "Concept site" note on every page
 - PayPal sandbox test checkout (no real money): a "PayPal (test sandbox)" payment method in the shop
+- A dashboard widget, "at a glance": customer feedback, with what is waiting in amber, what is done in green and what is closed in grey
 
 ## Stack
 
@@ -35,6 +36,7 @@ WordPress · WooCommerce (installed on the host) · PHP 7.4+ · JavaScript (vani
 leafwell-hair-lab/
   leafwell-hair-lab.php       Leafwell Hair Lab plugin
 mu-plugins/
+  leafwell-at-a-glance.php       the dashboard widget
   leafwell-enhancements.php   site enhancements (loads on its own)
 themes/
   leafwell-botanica/          Leafwell Botanica theme 1.0.2 (its own README, tests and zip script)
@@ -57,7 +59,7 @@ The site runs its own classic theme, **Leafwell Botanica** (slug `leafwell-botan
 
 1. Install and activate WooCommerce.
 2. Copy `leafwell-hair-lab/` into `wp-content/plugins/` and activate **Leafwell Hair Lab** under Plugins.
-3. Copy `mu-plugins/leafwell-enhancements.php` into `wp-content/mu-plugins/`; its one-time changes run on the next page load.
+3. Copy `mu-plugins/leafwell-enhancements.php` into `wp-content/mu-plugins/` (and `mu-plugins/leafwell-at-a-glance.php`, the dashboard widget); its one-time changes run on the next page load.
 4. Add `[lw_hair_quiz]`, `[lw_lines]` and `[lw_feedback]` to the pages that should show them.
 5. Build and upload the theme as described under [Theme](#theme).
 6. Optional: install `paypal-sandbox-checkout/` for PayPal test payments, as described under [PayPal test checkout (sandbox)](#paypal-test-checkout-sandbox).
