@@ -8,6 +8,14 @@ Custom WordPress code for **Leafwell**, an online shop for plant-based scalp ser
 
 Built by Taje Thomas.
 
+## Screenshots
+
+From the live site, January 2027.
+
+| | |
+| --- | --- |
+| ![Home: plant-powered scalp care](docs/screenshots/home.jpg)<br>Home: plant-powered scalp care | ![Hair quiz result with your Leafwell match](docs/screenshots/hair-quiz-result.jpg)<br>Hair quiz result with your Leafwell match |
+
 ## Features
 
 - 60-second hair quiz that scores the answers, recommends a product line and size, and adds it to the cart in one tap
