@@ -6,7 +6,7 @@ Custom WordPress code for **Leafwell**, an online shop for plant-based scalp ser
 
 **Live site:** https://leafwell.42web.io
 
-Built by Taje Thomas.
+Designed and Developed by Tajé Pierre André Thomas.
 
 ## Screenshots
 

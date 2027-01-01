@@ -73,7 +73,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 		</div>
 
 		<div class="lw-footer-bottom lw-container">
-			<span>&copy; <?php echo esc_html( date_i18n( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?> &middot; <?php esc_html_e( 'Built by Taje Thomas', 'leafwell-botanica' ); ?></span>
+			<span>&copy; <?php echo esc_html( date_i18n( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?> &middot; <?php esc_html_e( 'Designed and Developed by Tajé Pierre André Thomas', 'leafwell-botanica' ); ?></span>
 		</div>
 	</footer>
 </div><!-- #page -->
